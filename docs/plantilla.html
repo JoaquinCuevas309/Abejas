@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuaderno del brazo teleoperado</title>
+<meta name="claude:search" content="Cuaderno técnico de un brazo y mano robóticos controlados a distancia con lentes de realidad virtual. Reúne diagramas de arquitectura, conexión eléctrica, control y seguridad, planos mecánicos, pruebas y lista de compra. Páginas claras con láminas de línea azul y rojo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c142b);--ink:light-dark(#10203f,#e6ecfb);--panel:light-dark(#fff,#142044);--zone:light-dark(#e4ebfa,#1b2a57);--red:light-dark(#d3271b,#ff7a6b);--blue:light-dark(#1b45b8,#1a357f);--link:light-dark(#1b45b8,#a9c0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
+header,section,nav,footer{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+header>*,section>*,nav>*,footer>*{max-width:1120px;margin-inline:auto}
+header{background:var(--blue);color:#fff}
+h1,h2,h3{font-family:'Barlow Semi Condensed',Barlow,Arial,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);margin-block:0 14px}h2{font-size:clamp(27px,3.4vw,38px);margin-block:0 12px}h3{font-size:22px;margin-block:32px 8px}
+p,li{max-width:68ch}section>p,section>ul,section>ol,header>p{margin-inline:auto}section>p,header>p,section>ul,section>ol{max-width:1120px}
+header figure{margin-top:20px;--ink:#fff;--panel:#1b45b8;--red:#ffb3a8}header a{color:#fff}
+nav{padding-block:0;border-bottom:1px solid var(--ink);position:sticky;top:0;background:var(--bg);z-index:2}
+nav div{display:flex;gap:22px;overflow-x:auto}nav a{flex:none;padding:12px 0;min-height:44px;font-weight:600}
+a{color:var(--link)}figure{margin-block:24px}figcaption{font-size:15px;margin-top:10px;max-width:80ch}
+.scroll{overflow-x:auto}.scroll svg{display:block;width:100%;min-width:780px;height:auto}
+section:nth-of-type(even){background:var(--zone)}section:nth-of-type(even){--zone:var(--bg)}
+table{width:100%;border-collapse:collapse;margin-block:18px}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent);vertical-align:top}
+code{overflow-wrap:anywhere}pre{overflow-x:auto;background:var(--panel);padding:16px;font-size:14px;border:1px solid currentColor}
+.warn{color:var(--red);font-weight:600}html{scroll-padding-top:64px}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-inline-start:-8em;font-weight:600}}
+{{CSS_PLANOS}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<header><h1>Una mano robótica que copia la tuya, a distancia</h1>
+<p>Revisión A, 30 de diciembre de 2026. Diseño preliminar: nada de esto se ha construido ni medido. Lo primero que se fabrica es un solo dedo; el brazo se dimensiona después, con lo aprendido.</p>
+{{SVG_brazo|El hombro es la articulación crítica: carga con todo lo demás.}}
+</header>
+<nav><div><a href="#sistema">Sistema</a><a href="#mecanica">Mecánica</a><a href="#electrica">Eléctrica</a><a href="#control">Control</a><a href="#seguridad">Seguridad</a><a href="#pruebas">Etapas</a><a href="#compras">Compras</a><a href="#pendientes">Pendientes</a></div></nav>
+
+<section id="sistema"><h2>El servidor decide; el ESP32 protege</h2>
+<p>Los lentes abren una página web, así que no hay que instalar una app. La computadora traduce tu mano a ángulos. El ESP32 mueve los servos y detiene el movimiento por su cuenta si deja de recibir órdenes.</p>
+{{SVG_arquitectura|Las líneas punteadas son información de regreso.}}
+<p>La cámara se supone apuntando a la mano robótica. Si en realidad quieres captar <em>tu</em> mano con ella, reemplaza a los lentes como entrada del traductor de pose y el resto no cambia.</p></section>
+
+<section id="mecanica"><h2>Siete servos para la mano, seis para la muñeca y el brazo</h2>
+{{SVG_mano|Los servos van en el antebrazo para que los dedos queden ligeros.}}
+<h3>Qué servo pide el brazo</h3>
+<p>Par estático con el brazo horizontal, el peor caso. La columna del servo ya lleva un factor de 2 para poder acelerar y no trabajar al límite.</p>
+{{TABLA_PAR}}
+<p>Un servo tipo MG996R da cerca de 11 kg·cm: sirve para los dedos, <strong>no para el hombro ni el codo</strong>. Recomiendo diseñar para 250 g de carga y poner un resorte que compense el peso del brazo.</p>
+<p>Masas supuestas: brazo superior 350 g, servo del codo 160 g, antebrazo con servos 635 g, mano 350 g.</p>
+<h3>El dedo</h3>
+<p>El dedo tiene su propio modelo 3D: <a href="https://claude.ai/artifact/AJKzfbuqRssf3Cij5CPT5L">Dedo robótico v1</a>. Su plano acotado se añade a este cuaderno cuando el modelo pase sus revisiones.</p></section>
+
+<section id="electrica"><h2>La potencia y la lógica van separadas y comparten tierra</h2>
+{{SVG_electrico|Este es el circuito que se arma primero.}}
+<ul><li>El INA219 viene en la dirección 0x40, la misma que el PCA9685. Suelda su puente A0 para pasarlo a 0x41.</li>
+<li>El INA219 común mide hasta 3.2 A: alcanza para un servo, no para la mano completa.</li>
+<li>Conecta la tierra común antes que cualquier señal, y revisa la polaridad del condensador.</li></ul>
+{{SVG_distribucion|Los fusibles protegen los cables. Los del ramal B se eligen con el servo.}}
+<p>Siete servos de mano bloqueados a la vez pedirían unos 17.5 A, y con muñeca y giro son diez: 25 A. La fuente A de 20 A supone que el programa limita cuántos aprietan al mismo tiempo.</p></section>
+
+<section id="control"><h2>La meta: 150 ms entre moverte y verlo</h2>
+{{SVG_secuencia|Los tiempos son metas acumuladas de diseño, todavía sin medir.}}
+<h3>De tu mano a los servos</h3>
+<ol><li>Con los 25 puntos de cada mano se calcula cuánto dobla cada dedo, de 0 (abierto) a 1 (cerrado).</li>
+<li>Una calibración de cinco segundos, mano abierta y puño, ajusta ese rango a tu mano.</li>
+<li>Un filtro quita el temblor sin retrasar los movimientos rápidos (One Euro).</li>
+<li>Se limitan ángulo y velocidad de cada canal, y al final se convierte a pulso de servo.</li></ol>
+<h3>Mensaje al ESP32, 50 veces por segundo</h3>
+<pre>{
+  "n": 18234,            // número de mensaje; se ignoran los atrasados
+  "t": 364680,           // hora del servidor, en ms
+  "activo": true,        // pinza de la mano izquierda sostenida
+  "mano": [0.1, 0.8, 0.8, 0.7, 0.7, 0.5, 0.2],  // canales 0 a 6, de 0 a 1
+  "grados": [0, 5, 0, 45, 30, 10]               // canales 7 a 12
+}</pre></section>
+
+<section id="seguridad"><h2>Toda falla debe terminar en pausa o en paro</h2>
+{{SVG_estados|La pinza de tu mano izquierda funciona como permiso: si la sueltas, el brazo se detiene.}}
+<ul><li><span class="warn">Al cortar la potencia, el brazo cae.</span> El resorte del hombro debe reducir esa caída, y nadie debe estar debajo.</li>
+<li>El botón de paro corta la electricidad de los servos directamente, sin depender del programa. Una falla grave detectada por el programa apaga las señales y, en el brazo completo, también abre los contactores.</li>
+<li>Si la corriente de un servo pasa de su límite por 300 ms, el dedo cede unos grados.</li>
+<li>En las primeras pruebas usa lentes de protección: un hilo tenso que se rompe puede dar un latigazo.</li>
+<li>El video y los controles se quedan en tu red local, con contraseña. Usarlo por internet necesitaría una VPN.</li></ul></section>
+
+<section id="pruebas"><h2>Cada etapa se aprueba con una medición</h2>
+{{TABLA_ETAPAS}}</section>
+
+<section id="compras"><h2>Para el primer dedo hace falta poco</h2>
+{{TABLA_COMPRAS}}
+<p>No compres todavía los servos del hombro y el codo: dependen del peso real de la mano.</p></section>
+
+<section id="pendientes"><h2>Cuatro datos cierran la revisión B</h2>
+<ol><li><strong>Modelo de tus lentes.</strong> Define si siguen tus manos desde una página web.</li>
+<li><strong>Modelo de tus servos.</strong> Define el soporte, el carrete y los fusibles.</li>
+<li><strong>Tu impresora y si puede con TPU.</strong> Define tolerancias y la yema del dedo.</li>
+<li><strong>Peso que quieres levantar.</strong> Define los servos del brazo.</li></ol></section>
+<footer><p>Los planos y su generador están en <code>docs/</code> del repositorio. Haz que alguien con experiencia revise la parte eléctrica antes de conectarla.</p></footer>
+</body></html>
