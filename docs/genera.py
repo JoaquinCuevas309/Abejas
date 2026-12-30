@@ -5,7 +5,11 @@ Uso: python3 docs/genera.py
 Los números del brazo se calculan aquí: cambia BRAZO y vuelve a ejecutar.
 """
 from html import escape
+import json
+import re
 from pathlib import Path
+
+from vistas import camino
 
 DOCS = Path(__file__).parent
 REV, FECHA = "A", "2026-12-30"
@@ -41,6 +45,8 @@ CSS = """
 .pl .c{fill:none;stroke:currentColor;stroke-width:.9}
 .pl .r{stroke:var(--red,#d3271b)}.pl .rt{fill:var(--red,#d3271b)!important;font-weight:600}
 .pl .z{fill:var(--zone,#e4ebfa);stroke:none}.pl .f{fill:currentColor;stroke:none}
+.pl .v{fill:none;stroke:currentColor;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.pl .k{fill:currentColor;fill-opacity:.16;fill-rule:evenodd;stroke:currentColor;stroke-width:1}
 .pl .fr{fill:var(--red,#d3271b);stroke:none}
 """.strip()
 DEFS = """<defs>
@@ -313,6 +319,89 @@ def mano():
     return h
 
 
+# ---------- 8 a 10 dedo, desde la geometría real ----------
+V = json.loads((DOCS / "vistas.json").read_text())
+
+
+def dibuja(h, lineas, e, x0, y0, cls="v", cerrar=False):
+    h.add(f'<path class="{cls}" d="{camino(lineas, e, x0, y0, cerrar)}"/>')
+
+
+def dedo():
+    h = Hoja("MEC-03", "Dedo v1, conjunto", "Tres vistas acotadas del dedo recto sobre su base, de 184 mm de alto", 1040, 640)
+    e, p = 2.6, 560
+    xf, xl, xc = 200, 520, 850  # x = 0 o y = 0 de cada vista
+    dibuja(h, V["recto_frente"], e, xf, p); dibuja(h, V["recto_lado"], e, xl, p)
+    dibuja(h, V["recto_corte"], e, xc, p, "k", True)
+    for x, t in ((xf, "Frente (palma)"), (xl, "Costado"), (xc, "Corte por el centro")):
+        h.text(x + 9 * e, 40, t, "t", "middle")
+        h.add(f'<path class="c e" d="M{x} {p-190*e}V{p+4}"/>')
+    # frente: anchos y pie
+    y = lambda z: p - z * e
+    h.cota(xf - 36 * e, y(0), xf + 54 * e, y(0), "90", p + 34)
+    for z, w, zz in ((105, 20, 105), (142, 18, 142), (176, 16, 170)):
+        h.add(f'<path class="c" d="M{xf+w/2*e} {y(zz)}H{xf+58}"/>'); h.text(xf + 62, y(zz) + 5, f"ancho {w}", "s")
+    h.add(f'<path class="c" d="M{xf+14*e} {y(64)}H{xf+58}"/>'); h.text(xf + 62, y(64) + 5, "ancho 28", "s")
+    # costado: alturas
+    r = xl - 36 * e
+    h.cota(r, y(0), xl - 14, y(82), "82", r - 24, "v"); h.cota(xl - 14, y(82), xl - 14, y(128), "46", r - 24, "v")
+    h.cota(xl - 14, y(128), xl - 14, y(156), "28", r - 24, "v"); h.cota(xl - 14, y(156), xl - 4, y(184), "28", r - 24, "v")
+    h.cota(r, y(0), xl - 4, y(184), "184", r - 52, "v")
+    h.cota(xl - 36 * e, y(0), xl + 54 * e, y(0), "90", p + 34)
+    # corte: rutas
+    h.add(f'<path class="l r d" d="M{xc-3.8*e} {y(163)}V{y(156)}L{xc-5*e} {y(128)}L{xc-6.6*e} {y(82)}V{y(52)}"/>')
+    h.add(f'<path class="l d" d="M{xc+5.9*e} {y(166)}V{y(62)}"/>')
+    h.text(xc - 60, y(110), "tendón", "rt", "end"); h.add(f'<path class="c r" d="M{xc-56} {y(110)-4}H{xc-6*e}"/>')
+    h.text(xc + 62, y(110), "elástico", "s"); h.add(f'<path class="c" d="M{xc+58} {y(110)-4}H{xc+6*e}"/>')
+    for z, a in ((156, "3.8"), (128, "5.0"), (82, "6.6")):
+        h.text(xc - 60, y(z) + 5, f"brazo {a}", "s", "end"); h.add(f'<path class="c" d="M{xc-56} {y(z)}H{xc}"/><circle cx="{xc}" cy="{y(z)}" r="3" class="f"/>')
+    h.text(20, 625, "Cotas en mm. Material: PETG, yema de TPU 95A. Servo y plato con medidas de catálogo: mide los tuyos antes de imprimir.", "s")
+    return h
+
+
+def dedo2():
+    h = Hoja("MEC-04", "Dedo v1, planta y cierre", "El dedo cierra con 123 grados de servo y 24.6 mm de hilo", 1040, 560)
+    e = 2.8
+    dibuja(h, V["recto_arriba"], e, 180, 330); dibuja(h, V["cerrado_lado"], e, 640, 440)
+    h.text(205, 40, "Planta", "t", "middle"); h.text(660, 40, "Cerrado, sin objeto", "t", "middle")
+    h.cota(180 - 36 * e, 330 + 36 * e, 180 + 54 * e, 330 + 36 * e, "90", 480)
+    h.cota(180 - 36 * e, 330 + 36 * e, 180 - 36 * e, 330 - 54 * e, "90", 50, "v")
+    y = lambda z: 440 - z * e
+    h.add(f'<circle cx="640" cy="{y(82)}" r="3" class="f"/>')
+    h.text(850, 120, "Giro de cada junta", "t")
+    for i, t in enumerate(("nudillo: 0 a 84°", "media: 0 a 94°", "punta: 0 a 39°")):
+        h.text(850, 142 + 20 * i, t, "s")
+    h.text(850, 230, "Servo", "t")
+    for i, t in enumerate(("cierre normal: 125°", "nunca más de 140°", "carrete: radio 11", "hilo: 24.6 mm", "(hasta 26.4 con juego)")):
+        h.text(850, 252 + 20 * i, t, "s")
+    h.text(20, 540, "Cotas en mm. Cierre calculado con la geometría de las guías; falta comprobarlo en la pieza real.", "s")
+    return h
+
+
+def piezas():
+    h = Hoja("MEC-05", "Dedo v1, piezas impresas", "Las ocho piezas impresas, de frente y de costado, con su tamaño total", 1040, 760)
+    n = [("base", "Base", 1.55), ("nudillo", "Nudillo", 2.6), ("proximal", "Falange proximal", 2.6), ("media", "Falange media", 2.6),
+         ("distal", "Falange distal", 2.6), ("yema", "Yema (TPU)", 2.6), ("carrete", "Carrete", 2.6), ("tapa", "Tapa del carrete", 2.1)]
+    for i, (k, t, e) in enumerate(n):
+        x, y = 130 + 260 * (i % 4), 185 + 360 * (i // 4)
+        a, b, c = V[k]["caja"]
+        v2 = "arriba" if k in ("carrete", "tapa", "base") else "lado"
+        v1 = "frente"
+        h.text(x, y - 145, t, "t", "middle")
+        if k in ("base", "tapa"):  # una sobre otra
+            f2 = b
+            tot = (c + f2) * e + 24
+            y1 = y - 125 + c * e / 2 + 10; y2 = y1 + c * e / 2 + 24 + f2 * e / 2
+            dibuja(h, V[k][v1], e, x, y1); dibuja(h, V[k][v2], e, x, y2)
+        else:
+            w2, hh = (a if v2 == "arriba" else b), 0
+            sep = a * e / 2 + w2 * e / 2 + 22
+            dibuja(h, V[k][v1], e, x - sep / 2 + (w2 - a) * e / 4, y); dibuja(h, V[k][v2], e, x + sep / 2 + (w2 - a) * e / 4, y)
+        h.text(x, y + 165, f"{a:g} × {b:g} × {c:g}", "s", "middle")
+    h.text(20, 745, "Ancho × fondo × alto en mm. Las escalas varían entre piezas: para fabricar usa los archivos STEP o 3MF.", "s")
+    return h
+
+
 # ---------- cuaderno ----------
 def fila(cs, tag="td"):
     return "<tr>" + "".join(f"<{tag}>{escape(c)}</{tag}>" for c in cs) + "</tr>"
@@ -328,7 +417,7 @@ def lam(h, nota):
 
 
 def main():
-    hojas = {f.__name__: f() for f in (arquitectura, electrico, distribucion, secuencia, estados, brazo, mano)}
+    hojas = {f.__name__: f() for f in (arquitectura, electrico, distribucion, secuencia, estados, brazo, mano, dedo, dedo2, piezas)}
     (DOCS / "planos").mkdir(exist_ok=True)
     for h in hojas.values():
         (DOCS / "planos" / f"{h.id}.svg").write_text(h.svg(css=True), encoding="utf-8")
@@ -338,6 +427,8 @@ def main():
         filas.append([f"{c*1000:.0f} g", f"{a:.1f} N·m", f"{a*2*10.197:.0f} kg·cm", f"{b:.1f} N·m", f"{b*2*10.197:.0f} kg·cm"])
     t = (DOCS / "plantilla.html").read_text(encoding="utf-8")
     rep = {"CSS_PLANOS": CSS, "TABLA_PAR": tabla(["Carga", "Par en el hombro", "Servo de hombro", "Par en el codo", "Servo de codo"], filas)}
+    rep["TABLA_DEDO"] = tabla(["Golpe o tirón de 50 N en la punta", "Factor calculado", "Factor pedido"], [
+        ["De lado, en el nudillo", "2.22", "2"], ["De lado, en la falange proximal", "2.25", "1.5"], ["Hacia atrás", "1.54", "1.5"]])
     rep["TABLA_ETAPAS"] = tabla(["Etapa", "Qué se construye", "Se aprueba si"], [
         ["1. Dedo", "Un dedo con su servo en la base de pruebas", "Cierra y abre 500 veces sin roturas; se miden fricción del hilo y fuerza en la yema"],
         ["2. Dedo desde RV", "Lentes, servidor y ESP32 mueven ese dedo", "Sigue tu índice; se detiene en menos de 250 ms al apagar el WiFi"],
@@ -351,13 +442,12 @@ def main():
         ["Servo metálico", "1", "Tamaño estándar, tipo MG996R"], ["Fuente", "1", "6 V, 5 A, regulada"],
         ["Botón de paro", "1", "Contacto normalmente cerrado, 5 A DC o más"], ["Fusible y portafusible", "1", "3 A"],
         ["Condensador", "1", "1000 µF, 16 V"], ["Resistencias", "3", "Dos de 10 kΩ y una de 2.2 kΩ"],
-        ["Hilo trenzado de pesca", "2 m", "La resistencia se confirma con el plano del dedo"], ["Cable", "2 m", "18 AWG para potencia, 26 AWG para señal"],
-        ["Filamento", "según modelo", "PETG para la estructura, TPU para la yema"],
-        ["Tornillos, pasadores y elástico", "según modelo", "Salen de la lista del dedo"],
+        ["Hilo trenzado de pesca", "2 m", "PE o Dyneema, 45 kg o más, de 0.5 a 0.8 mm"], ["Cable", "2 m", "18 AWG para potencia, 26 AWG para señal"],
+        ["Filamento PETG", "126 g", "Más un poco para pruebas"], ["Filamento TPU 95A", "3 g", "Para la yema"],
+        ["Cordón elástico redondo", "1 m", "2 mm"], ["Tornillos M3", "21", "1 de 20 mm, 6 de 16, 4 de 12, 9 de 10 y 1 de 8"],
     ])
     for k, h in hojas.items():
         rep["SVG_" + k] = h
-    import re
     t = re.sub(r"\{\{(\w+)(?:\|([^}]*))?\}\}", lambda m: lam(rep[m[1]], m[2]) if isinstance(rep[m[1]], Hoja) else rep[m[1]], t)
     (DOCS / "index.html").write_text(t, encoding="utf-8")
     for f in filas: print(f)
