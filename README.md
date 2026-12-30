@@ -12,9 +12,9 @@ imagen a los lentes.
 |---|---|
 | [MEC-01](docs/planos/MEC-01.svg) | Disposición general del brazo |
 | [MEC-02](docs/planos/MEC-02.svg) | Movimientos de la mano y canales |
-| [MEC-03](docs/planos/MEC-03.svg) | Dedo v1: conjunto acotado y corte |
-| [MEC-04](docs/planos/MEC-04.svg) | Dedo v1: planta y cierre |
-| [MEC-05](docs/planos/MEC-05.svg) | Dedo v1: piezas impresas |
+| [MEC-03](docs/planos/MEC-03.svg) | Dedo v2: conjunto acotado y corte |
+| [MEC-04](docs/planos/MEC-04.svg) | Dedo v2: planta, agarre y cierre |
+| [MEC-05](docs/planos/MEC-05.svg) | Dedo v2: piezas impresas |
 | [SIS-01](docs/planos/SIS-01.svg) | Arquitectura del sistema |
 | [ELE-01](docs/planos/ELE-01.svg) | Conexión eléctrica del banco de un dedo |
 | [ELE-02](docs/planos/ELE-02.svg) | Distribución de potencia del brazo completo |
@@ -27,13 +27,13 @@ cambiar medidas en `docs/genera.py` o textos en `docs/plantilla.html`:
     python3 docs/genera.py
 
 Las vistas del dedo salen de los STL. Si cambia el modelo, exporta el ensamble
-abierto y cerrado, y ejecuta (necesita `numpy`):
+abierto, cerrado y rodeando el tubo, y ejecuta (necesita `numpy`):
 
-    python3 docs/extrae_vistas.py recto.stl cerrado.stl
+    python3 docs/extrae_vistas.py recto.stl cerrado.stl tubo.stl
 
 ## Archivos del dedo
 
-`modelo/dedo-v1/` tiene un STEP y un STL por pieza, el ensamble en STEP y dos
+`modelo/dedo-v2/` tiene un STEP y un STL por pieza, el ensamble en STEP y dos
 3MF listos para imprimir: placa 1 en PETG y placa 2 en TPU. Mide tu servo y su
 plato antes de imprimir, y prueba primero las juntas.
 

@@ -1,14 +1,14 @@
 """Calcula las vistas de los STL y las guarda en docs/vistas.json.
 
-Uso: python3 docs/extrae_vistas.py RECTO.stl CERRADO.stl
-Los dos STL son el ensamble del dedo exportado abierto y cerrado.
+Uso: python3 docs/extrae_vistas.py RECTO.stl CERRADO.stl TUBO.stl
+Son el ensamble del dedo exportado abierto, cerrado y rodeando un tubo de 32 mm.
 """
 import json, sys
 from pathlib import Path
 from vistas import corte, encadenar, leer, recta, vista
 
 DOCS = Path(__file__).parent
-PIEZAS = ["base", "nudillo", "proximal", "media", "distal", "yema", "carrete", "tapa"]
+PIEZAS = ["base", "nudillo", "proximal", "media", "intermedia", "distal", "yema", "carrete", "tapa"]
 
 
 def lin(segs):
@@ -19,13 +19,14 @@ def lin(segs):
 
 
 out = {}
-recto, cerrado = leer(sys.argv[1]), leer(sys.argv[2])
+recto, cerrado, tubo = map(leer, sys.argv[1:4])
 for v in ("frente", "lado", "arriba"):
     out["recto_" + v] = lin(vista(recto, v))
 out["cerrado_lado"] = lin(vista(cerrado, "lado"))
+out["tubo_lado"] = lin(vista(tubo, "lado"))
 out["recto_corte"] = lin(corte(recto))
 for p in PIEZAS:
-    t = leer(DOCS.parent / "modelo/dedo-v1" / f"{p}.stl")
+    t = leer(DOCS.parent / "modelo/dedo-v2" / f"{p}.stl")
     c = (t.min((0, 1)) + t.max((0, 1))) / 2
     out[p] = {"caja": [round(float(x), 1) for x in t.max((0, 1)) - t.min((0, 1))],
               **{v: lin(vista(t - c, v, .08)) for v in ("frente", "lado", "arriba")}}

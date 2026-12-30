@@ -44,17 +44,17 @@ code{overflow-wrap:anywhere}pre{overflow-x:auto;background:var(--panel);padding:
 <h3>Qué servo pide el brazo</h3>
 <p>Par estático con el brazo horizontal, el peor caso. La columna del servo ya lleva un factor de 2 para poder acelerar y no trabajar al límite.</p>
 {{TABLA_PAR}}
-<p>Un servo tipo MG996R da cerca de 11 kg·cm: sirve para los dedos, <strong>no para el hombro ni el codo</strong>. Recomiendo diseñar para 250 g de carga y poner un resorte que compense el peso del brazo.</p>
+<p>Un servo tipo MG996R da cerca de 11 kg·cm: sirve para los dedos, <strong>no para el hombro ni el codo</strong>. Se diseña para 500 g de carga normal y 1 kg como máximo, con un resorte que compense el peso del brazo.</p>
 <p>Masas supuestas: brazo superior 350 g, servo del codo 160 g, antebrazo con servos 635 g, mano 350 g.</p>
 <h3>El dedo</h3>
 <p>Es lo primero que se construye. Puedes girarlo, probarlo y ver cómo se arma en <a href="https://claude.ai/artifact/AJKzfbuqRssf3Cij5CPT5L">su modelo 3D</a>. Todas las cifras son cálculos con PETG típico, no mediciones.</p>
 {{SVG_dedo|El hilo pasa cada vez más cerca del eje hacia la punta, para que el nudillo cierre primero y la yema empuje. En el corte las piezas parecen sueltas porque los lados que las unen quedan fuera del centro.}}
-{{SVG_dedo2|El límite del servo se ajusta con el dedo real, de 5° en 5°.}}
-{{SVG_piezas|Archivos en <code>modelo/dedo-v1/</code> del repositorio.}}
+{{SVG_dedo2|Con el tubo en el mismo lugar, el dedo de tres juntas solo hacía dos contactos. El límite del servo se ajusta con el dedo real, de 5° en 5°.}}
+{{SVG_piezas|Archivos en <code>modelo/dedo-v2/</code> del repositorio.}}
 <h3>Qué se espera que aguante</h3>
 {{TABLA_DEDO}}
-<p>El margen contra el tirón hacia atrás es casi nulo, y una impresión mala haría fallar las tres pruebas. Imprime primero las juntas y pruébalas a mano. La base, el carrete, los tornillos y las falanges media y distal no se han sometido a prueba de esfuerzo.</p>
-<p>Con 50 N en el hilo, la yema empujaría de 5.8 a 7.9 N sin contar la fricción, que podría quitar entre 30 y 50 %. Límite de par recomendado: 0.6 N·m.</p></section>
+<p>El margen contra el tirón hacia atrás es casi nulo, y una impresión mala haría fallar casi todas las pruebas. Imprime primero las juntas y pruébalas a mano. La base, el carrete, los tornillos y la falange distal no se han sometido a prueba de esfuerzo.</p>
+<p>Con 50 N en el hilo, la yema empujaría unos 5.9 N sin contar la fricción, que podría quitar entre 30 y 50 %. Límite de par recomendado: 0.6 N·m.</p></section>
 
 <section id="electrica"><h2>La potencia y la lógica van separadas y comparten tierra</h2>
 {{SVG_electrico|Este es el circuito que se arma primero.}}
@@ -95,10 +95,9 @@ code{overflow-wrap:anywhere}pre{overflow-x:auto;background:var(--panel);padding:
 {{TABLA_COMPRAS}}
 <p>No compres todavía los servos del hombro y el codo: dependen del peso real de la mano.</p></section>
 
-<section id="pendientes"><h2>Cuatro datos cierran la revisión B</h2>
-<ol><li><strong>Modelo de tus lentes.</strong> Define si siguen tus manos desde una página web.</li>
-<li><strong>Modelo de tus servos.</strong> Define el soporte, el carrete y los fusibles. Debe girar al menos 125°, y algunos servos comunes no llegan.</li>
-<li><strong>Tu impresora y si puede con TPU.</strong> Define tolerancias y la yema del dedo.</li>
-<li><strong>Peso que quieres levantar.</strong> Define los servos del brazo.</li></ol></section>
+<section id="pendientes"><h2>Falta elegir el servo de los dedos</h2>
+<ul><li><strong>Ya definido:</strong> Meta Quest 2, impresora Bambu Lab P2S con PETG y TPU, 500 g de carga normal y 1 kg como máximo.</li>
+<li><strong>Por decidir:</strong> se recomienda el Feetech STS3215 de 12 V, que informa su posición y su esfuerzo. Los MG90S disponibles no tienen fuerza suficiente para los dedos.</li>
+<li><strong>Si se elige el STS3215,</strong> cambian la base del dedo, el carrete, las láminas ELE-01 y ELE-02 y la lista de compras. Hasta entonces muestran el servo estándar tipo MG996R.</li></ul></section>
 <footer><p>Los planos y su generador están en <code>docs/</code> del repositorio. Haz que alguien con experiencia revise la parte eléctrica antes de conectarla.</p></footer>
 </body></html>
