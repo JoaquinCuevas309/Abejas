@@ -19,9 +19,10 @@ async function baja(url, hecho) {
 let mj, mallas = {};
 try {
   const wasm = await baja('./lib/mujoco.wasm', n => { $('barra').value = Math.min(.95, n / 6143410); $('carga').textContent = `Cargando la física: ${(n / 1e6).toFixed(1)} de 6.1 MB`; });
-  const [m, idx, bin] = await Promise.all([cargaMujoco({ wasmBinary: wasm.buffer }), fetch('./mallas.json').then(r => r.json()), fetch('./mallas.bin').then(r => r.arrayBuffer())]);
+  const [m, { piezas, datos }] = await Promise.all([cargaMujoco({ wasmBinary: wasm.buffer }), fetch('./mallas.json').then(r => r.json())]);
   mj = m;
-  for (const [k, { desde, vertices: n }] of Object.entries(idx)) {
+  const bin = Uint8Array.from(atob(datos), c => c.charCodeAt(0)).buffer;
+  for (const [k, { desde, vertices: n }] of Object.entries(piezas)) {
     const g = mallas[k] = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(new Float32Array(bin, desde, n * 3), 3));
     g.setAttribute('normal', new T.BufferAttribute(new Int8Array(bin, desde + n * 12, n * 3), 3, true));

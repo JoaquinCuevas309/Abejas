@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Junta los STL del dedo en simulador/mallas.bin y mallas.json. Uso: python3 simulador/extrae_mallas.py RECTO.stl
+"""Junta los STL del dedo en simulador/mallas.json. Uso: python3 simulador/extrae_mallas.py RECTO.stl
 
 RECTO.stl es el conjunto exportado con el dedo abierto. Las falanges se guardan en su propio marco;
 la base (con el nudillo), el servo, el carrete y la tapa, ya colocados.
 """
-import json, sys
+import base64, json, sys
 from pathlib import Path
 import numpy as np
 
@@ -54,6 +54,5 @@ for k, t in piezas.items():
     idx[k] = {"desde": len(out), "vertices": len(V)}
     out += V.astype("<f4").tobytes() + np.round(N * 127).astype("i1").tobytes()
     out += b"\0" * (-len(out) % 4)
-(RAIZ / "simulador" / "mallas.bin").write_bytes(out)
-(RAIZ / "simulador" / "mallas.json").write_text(json.dumps(idx))
+(RAIZ / "simulador" / "mallas.json").write_text(json.dumps({"piezas": idx, "datos": base64.b64encode(out).decode()}))
 print({k: v["vertices"] // 3 for k, v in idx.items()}, len(out) // 1024, "KB")
