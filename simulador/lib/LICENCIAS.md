@@ -1,0 +1,2 @@
+- `three.*.min.js`, `OrbitControls.js`: three.js 0.180.0, licencia MIT (ver `LICENCIA-three.txt`).
+- `mujoco.js`, `mujoco.wasm`: @mujoco/mujoco 4.2.0, de Google DeepMind, licencia Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0).

@@ -26,7 +26,7 @@ out["cerrado_lado"] = lin(vista(cerrado, "lado"))
 out["tubo_lado"] = lin(vista(tubo, "lado"))
 out["recto_corte"] = lin(corte(recto))
 for p in PIEZAS:
-    t = leer(DOCS.parent / "modelo/dedo-v2" / f"{p}.stl")
+    t = leer(DOCS.parent / "modelo/dedo-v3" / f"{p}.stl")
     c = (t.min((0, 1)) + t.max((0, 1))) / 2
     out[p] = {"caja": [round(float(x), 1) for x in t.max((0, 1)) - t.min((0, 1))],
               **{v: lin(vista(t - c, v, .08)) for v in ("frente", "lado", "arriba")}}

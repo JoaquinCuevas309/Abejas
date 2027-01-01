@@ -29,7 +29,7 @@ code{overflow-wrap:anywhere}pre{overflow-x:auto;background:var(--panel);padding:
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
 <header><h1>Una mano robótica que copia la tuya, a distancia</h1>
-<p>Revisión A, 30 de diciembre de 2026. Diseño preliminar: nada de esto se ha construido ni medido. Lo primero que se fabrica es un solo dedo; el brazo se dimensiona después, con lo aprendido.</p>
+<p>Revisión B, 1 de enero de 2027. Diseño preliminar: nada de esto se ha construido ni medido. Lo primero que se fabrica es un solo dedo; el brazo se dimensiona después, con lo aprendido.</p>
 {{SVG_brazo|El hombro es la articulación crítica: carga con todo lo demás.}}
 </header>
 <nav><div><a href="#sistema">Sistema</a><a href="#mecanica">Mecánica</a><a href="#electrica">Eléctrica</a><a href="#control">Control</a><a href="#seguridad">Seguridad</a><a href="#pruebas">Etapas</a><a href="#compras">Compras</a><a href="#pendientes">Pendientes</a></div></nav>
@@ -44,25 +44,25 @@ code{overflow-wrap:anywhere}pre{overflow-x:auto;background:var(--panel);padding:
 <h3>Qué servo pide el brazo</h3>
 <p>Par estático con el brazo horizontal, el peor caso. La columna del servo ya lleva un factor de 2 para poder acelerar y no trabajar al límite.</p>
 {{TABLA_PAR}}
-<p>Un servo tipo MG996R da cerca de 11 kg·cm: sirve para los dedos, <strong>no para el hombro ni el codo</strong>. Se diseña para 500 g de carga normal y 1 kg como máximo, con un resorte que compense el peso del brazo.</p>
+<p>El STS3215 da 30 kg·cm como máximo y 10 de trabajo: sirve para los dedos, <strong>no para el hombro ni el codo</strong>. Se diseña para 500 g de carga normal y 1 kg como máximo, con un resorte que compense el peso del brazo.</p>
 <p>Masas supuestas: brazo superior 350 g, servo del codo 160 g, antebrazo con servos 635 g, mano 350 g.</p>
 <h3>El dedo</h3>
 <p>Es lo primero que se construye. Puedes girarlo, probarlo y ver cómo se arma en <a href="https://claude.ai/artifact/AJKzfbuqRssf3Cij5CPT5L">su modelo 3D</a>. Todas las cifras son cálculos con PETG típico, no mediciones.</p>
 {{SVG_dedo|El hilo pasa cada vez más cerca del eje hacia la punta, para que el nudillo cierre primero y la yema empuje. En el corte las piezas parecen sueltas porque los lados que las unen quedan fuera del centro.}}
 {{SVG_dedo2|Con el tubo en el mismo lugar, el dedo de tres juntas solo hacía dos contactos. El límite del servo se ajusta con el dedo real, de 5° en 5°.}}
-{{SVG_piezas|Archivos en <code>modelo/dedo-v2/</code> del repositorio.}}
+{{SVG_piezas|Archivos en <code>modelo/dedo-v3/</code> del repositorio.}}
 <h3>Qué se espera que aguante</h3>
 {{TABLA_DEDO}}
-<p>El margen contra el tirón hacia atrás es casi nulo, y una impresión mala haría fallar casi todas las pruebas. Imprime primero las juntas y pruébalas a mano. La base, el carrete, los tornillos y la falange distal no se han sometido a prueba de esfuerzo.</p>
+<p>El margen contra el tirón hacia atrás es casi nulo, y una impresión mala haría fallar casi todas las pruebas. Imprime primero las juntas y pruébalas a mano. La base aguanta los golpes solo atornillada a la mesa. El carrete, los tornillos y la falange distal no se han sometido a prueba de esfuerzo.</p>
 <p>Con 50 N en el hilo, la yema empujaría unos 5.9 N sin contar la fricción, que podría quitar entre 30 y 50 %. Límite de par recomendado: 0.6 N·m.</p></section>
 
 <section id="electrica"><h2>La potencia y la lógica van separadas y comparten tierra</h2>
 {{SVG_electrico|Este es el circuito que se arma primero.}}
-<ul><li>El INA219 viene en la dirección 0x40, la misma que el PCA9685. Suelda su puente A0 para pasarlo a 0x41.</li>
-<li>El INA219 común mide hasta 3.2 A: alcanza para un servo, no para la mano completa.</li>
-<li>Conecta la tierra común antes que cualquier señal, y revisa la polaridad del condensador.</li></ul>
+<ul><li>Deja el hilo suelto hasta que el programa haya fijado el límite de par. A plena fuerza, el servo jalaría unas cinco veces más de lo que aguanta el dedo.</li>
+<li>La fuente debe dar 12 V estables: la placa pasa su tensión directo a los servos.</li>
+<li>Conecta la tierra común antes que la señal.</li></ul>
 {{SVG_distribucion|Los fusibles protegen los cables. Los del ramal B se eligen con el servo.}}
-<p>Siete servos de mano bloqueados a la vez pedirían unos 17.5 A, y con muñeca y giro son diez: 25 A. La fuente A de 20 A supone que el programa limita cuántos aprietan al mismo tiempo.</p></section>
+<p>Siete servos de mano bloqueados a plena fuerza pedirían unos 19 A (2.7 A cada uno, según un vendedor). Con el límite de 20 % deberían usar mucho menos, pero falta medirlo.</p></section>
 
 <section id="control"><h2>La meta: 150 ms entre moverte y verlo</h2>
 {{SVG_secuencia|Los tiempos son metas acumuladas de diseño, todavía sin medir.}}
@@ -70,34 +70,31 @@ code{overflow-wrap:anywhere}pre{overflow-x:auto;background:var(--panel);padding:
 <ol><li>Con los 25 puntos de cada mano se calcula cuánto dobla cada dedo, de 0 (abierto) a 1 (cerrado).</li>
 <li>Una calibración de cinco segundos, mano abierta y puño, ajusta ese rango a tu mano.</li>
 <li>Un filtro quita el temblor sin retrasar los movimientos rápidos (One Euro).</li>
-<li>Se limitan ángulo y velocidad de cada canal, y al final se convierte a pulso de servo.</li></ol>
+<li>Se limitan ángulo y velocidad de cada canal, y al final se convierte a posición de servo.</li></ol>
 <h3>Mensaje al ESP32, 50 veces por segundo</h3>
-<pre>{
-  "n": 18234,            // número de mensaje; se ignoran los atrasados
-  "t": 364680,           // hora del servidor, en ms
-  "activo": true,        // pinza de la mano izquierda sostenida
-  "mano": [0.1, 0.8, 0.8, 0.7, 0.7, 0.5, 0.2],  // canales 0 a 6, de 0 a 1
-  "grados": [0, 5, 0, 45, 30, 10]               // canales 7 a 12
-}</pre></section>
+<p>Son 64 bytes por UDP: número de sesión, número de mensaje, permiso, 13 objetivos y una firma. El ESP32 descarta lo que no viene firmado con tu clave, lo repetido y lo atrasado.</p>
+<p>La misma lógica de estados corre en el simulador y en el ESP32. Las dos versiones dieron el mismo resultado en 60 000 pasos de prueba.</p></section>
 
 <section id="seguridad"><h2>Toda falla debe terminar en pausa o en paro</h2>
 {{SVG_estados|La pinza de tu mano izquierda funciona como permiso: si la sueltas, el brazo se detiene.}}
 <ul><li><span class="warn">Al cortar la potencia, el brazo cae.</span> El resorte del hombro debe reducir esa caída, y nadie debe estar debajo.</li>
 <li>El botón de paro corta la electricidad de los servos directamente, sin depender del programa. Una falla grave detectada por el programa apaga las señales y, en el brazo completo, también abre los contactores.</li>
-<li>Si la corriente de un servo pasa de su límite por 300 ms, el dedo cede unos grados.</li>
+<li>Cada servo de dedo trabaja con su par limitado a 0.6 N·m, y el programa pasa a paro si llega a 60 °C.</li>
 <li>En las primeras pruebas usa lentes de protección: un hilo tenso que se rompe puede dar un latigazo.</li>
 <li>El video y los controles se quedan en tu red local, con contraseña. Usarlo por internet necesitaría una VPN.</li></ul></section>
 
 <section id="pruebas"><h2>Cada etapa se aprueba con una medición</h2>
+<p>Antes de construir, puedes ensayar las seis etapas en el <a href="https://claude.ai/artifact/Vdk15ZnccUWUUJ1HD5Tsdg">simulador</a>. Ahí la mano y el brazo sostienen botellas de 500 g y de 1 kg, pero la pinza de dos dedos pierde un cubo de 500 g. Son cálculos con masas y fricción supuestas.</p>
 {{TABLA_ETAPAS}}</section>
 
 <section id="compras"><h2>Para el primer dedo hace falta poco</h2>
 {{TABLA_COMPRAS}}
 <p>No compres todavía los servos del hombro y el codo: dependen del peso real de la mano.</p></section>
 
-<section id="pendientes"><h2>Falta elegir el servo de los dedos</h2>
-<ul><li><strong>Ya definido:</strong> Meta Quest 2, impresora Bambu Lab P2S con PETG y TPU, 500 g de carga normal y 1 kg como máximo.</li>
-<li><strong>Por decidir:</strong> se recomienda el Feetech STS3215 de 12 V, que informa su posición y su esfuerzo. Los MG90S disponibles no tienen fuerza suficiente para los dedos.</li>
-<li><strong>Si se elige el STS3215,</strong> cambian la base del dedo, el carrete, las láminas ELE-01 y ELE-02 y la lista de compras. Hasta entonces muestran el servo estándar tipo MG996R.</li></ul></section>
+<section id="pendientes"><h2>Lo primero es medir tu servo</h2>
+<ul><li><strong>Ya definido:</strong> Meta Quest 2, Bambu Lab P2S con PETG y TPU, servos STS3215 de 12 V, 500 g de carga normal y 1 kg como máximo.</li>
+<li><strong>Antes de imprimir la base, el carrete y la tapa,</strong> mide el servo: sus medidas vienen de proyectos que citan el plano del fabricante, no del plano mismo.</li>
+<li><strong>Por confirmar en la placa:</strong> los pines 18 y 19 del bus, el orden del conector y hacia dónde aumentan los números del servo al cerrar.</li>
+<li><strong>Por decidir:</strong> servos del hombro y el codo, cuando se pueda pesar la mano real.</li></ul></section>
 <footer><p>Los planos y su generador están en <code>docs/</code> del repositorio. Haz que alguien con experiencia revise la parte eléctrica antes de conectarla.</p></footer>
 </body></html>

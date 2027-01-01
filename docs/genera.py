@@ -12,7 +12,7 @@ from pathlib import Path
 from vistas import camino
 
 DOCS = Path(__file__).parent
-REV, FECHA = "A", "2026-12-30"
+REV, FECHA = "B", "2027-01-01"
 G = 9.81
 
 # ---------- datos del brazo (preliminares) ----------
@@ -114,15 +114,15 @@ def arquitectura():
     h.box(330, 60, 220, 70, "Servidor web seguro", "HTTPS y WebSocket")
     h.box(330, 175, 220, 70, "Traductor de pose", "mano humana → ángulos")
     h.box(330, 290, 220, 70, "Guardián", "límites, velocidad, permisos")
-    h.box(330, 410, 220, 70, "Video", "WebRTC")
+    h.box(330, 410, 220, 70, "Video", "JPEG por WebSocket")
     h.box(640, 60, 225, 90, "ESP32", "control a 50 Hz", "corta si no hay señal")
-    h.box(640, 190, 225, 64, "PCA9685 → servos", "16 canales")
+    h.box(640, 190, 225, 64, "Servos de bus STS3215", "informan posición y esfuerzo")
     h.box(640, 290, 225, 64, "Mano, muñeca y brazo", "13 movimientos")
     h.box(640, 410, 225, 70, "Cámara", "mira la mano robótica")
     h.line([(245, 95), (330, 95)]); h.text(287, 86, "25 puntos", "s", "middle")
     h.line([(440, 130), (440, 175)]); h.line([(440, 245), (440, 290)])
     h.line([(550, 325), (597, 325), (597, 90), (640, 90)]); h.text(590, 210, "ángulos por WiFi (UDP)", "s", "middle", -90)
-    h.line([(640, 125), (578, 125), (578, 308), (550, 308)], "d"); h.text(571, 210, "corriente, estado", "s", "middle", -90)
+    h.line([(640, 125), (578, 125), (578, 308), (550, 308)], "d"); h.text(571, 210, "posición, temperatura", "s", "middle", -90)
     h.line([(752, 150), (752, 190)]); h.line([(752, 254), (752, 290)])
     h.line([(752, 354), (752, 410)], "d"); h.text(762, 387, "la ve", "s")
     h.line([(640, 445), (550, 445)]); h.text(595, 436, "USB", "s", "middle")
@@ -136,55 +136,25 @@ def arquitectura():
 # ---------- 2 eléctrico ----------
 def electrico():
     h = Hoja("ELE-01", "Conexión eléctrica del banco de un dedo",
-             "La fuente de 6 V alimenta el servo a través de fusible y paro; el ESP32 se alimenta aparte y comparte tierra", 900, 640)
-    # potencia
-    h.box(20, 50, 130, 80, "Fuente", "6 V, 5 A")
-    h.box(195, 60, 95, 60, "Fusible", "3 A")
-    h.box(335, 60, 130, 60, "Paro (NC)", "corta 6 V", cls="r")
-    h.box(510, 50, 150, 80, "INA219", "dirección 0x41", "VIN+ → VIN−")
-    h.box(745, 50, 135, 80, "Servo", "rojo: 6 V", "café: GND")
-    for a, b in ((150, 195), (290, 335), (465, 510), (660, 745)):
-        h.line([(a, 90), (b, 90)], "g", red=True)
+             "La fuente de 12 V alimenta la placa del ESP32; el botón de paro corta solo el positivo que va al servo", 900, 470)
     h.text(20, 34, "Potencia, cable de 18 AWG", "t")
-    # condensador
-    h.line([(700, 90), (700, 150)], fin=False, red=True)
-    h.add('<path class="l g" d="M682 150H718M682 159H718"/>'); h.line([(700, 159), (700, 200)], fin=False)
-    h.text(674, 153, "1000 µF", "s", "end"); h.text(674, 170, "16 V", "s", "end")
-    # tierra comun
-    h.line([(85, 130), (85, 200), (812, 200), (812, 130)], "g", fin=False)
-    h.text(100, 192, "GND común: une fuente, servo, ESP32 y PCA9685", "s")
-    # divisor
-    h.line([(487, 90), (487, 225)], fin=False, red=True)
-    h.add('<rect x="478" y="225" width="18" height="40" class="b"/><rect x="478" y="290" width="18" height="40" class="b"/>')
-    h.line([(487, 265), (487, 290)], fin=False); h.line([(487, 330), (487, 345)], fin=False)
-    h.add('<path class="l" d="M474 345H500M479 350H495M484 355H490"/>')
-    h.text(505, 250, "10 kΩ", "s"); h.text(505, 315, "10 kΩ", "s")
-    # esp32
-    h.box(70, 300, 210, 260, "")
-    h.text(82, 425, "ESP32", "t"); h.text(82, 444, "USB propio", "s"); h.text(82, 462, "de 5 V", "s")
-    h.line([(487, 277), (320, 277), (320, 330), (280, 330)]); h.text(330, 295, "3 V = hay potencia", "s")
-    h.text(272, 335, "GPIO34", "s", "end")
-    pines = [(400, "3V3", "VCC (nunca a 5 V)"), (435, "GPIO21", "SDA"), (470, "GPIO22", "SCL"), (505, "GPIO25", "OE"), (540, "GND", "GND")]
-    h.box(580, 380, 200, 180, "PCA9685", "dirección 0x40")
-    for y, a, b in pines:
-        h.text(272, y + 5, a, "s", "end")
-        h.line([(280, y), (580, y)], fin=False)
-        h.text(445, y - 6, b, "s", "middle")
-    # pull-up OE
-    h.add('<circle cx="330" cy="400" r="3.5" class="f"/><circle cx="330" cy="505" r="3.5" class="f"/>')
-    h.line([(330, 400), (330, 418)], fin=False)
-    h.add('<rect x="322" y="418" width="16" height="70" class="b"/>')
-    h.line([(330, 488), (330, 505)], fin=False); h.text(345, 456, "2.2 kΩ", "s")
-    # señal servo
-    h.line([(780, 430), (850, 430), (850, 130)]); h.text(842, 300, "señal, canal 0", "s", "middle", -90)
-    # i2c del ina
-    h.line([(560, 435), (560, 130)], "d", ini=False);
-    h.add('<circle cx="700" cy="200" r="3.5" class="f"/>')
-    h.text(570, 262, "I²C (SDA y SCL),", "s"); h.text(570, 280, "3V3 y GND al INA219", "s")
-    h.add('<circle cx="85" cy="200" r="3.5" class="f"/>')
-    h.line([(85, 200), (40, 200), (40, 540), (70, 540)], "g", fin=False)
-    h.text(20, 600, "La resistencia de 2.2 kΩ mantiene apagadas las salidas mientras el ESP32 arranca.", "s")
-    h.text(20, 620, "El borne V+ del PCA9685 queda sin conectar: el servo toma su potencia directamente.", "s")
+    h.box(20, 60, 130, 80, "Fuente", "12 V, 6 A")
+    h.box(200, 70, 95, 60, "Fusible", "5 A")
+    h.box(350, 50, 230, 240, "")
+    h.text(365, 78, "Bus Servo Driver", "t"); h.text(365, 98, "HAT (A), con ESP32", "s")
+    h.line([(150, 90), (200, 90)], "g", red=True); h.line([(295, 90), (350, 90)], "g", red=True)
+    h.line([(85, 140), (85, 265), (350, 265)], "g", fin=False); h.text(100, 255, "GND", "s")
+    for y, t in ((145, "V+"), (205, "Datos"), (265, "GND")):
+        h.text(570, y + 5, t, "s", "end")
+    h.box(630, 115, 90, 60, "Paro", "NC, 10 A DC", cls="r")
+    h.box(770, 105, 115, 200, "STS3215", "12 V, 30 kg·cm", "número 1")
+    h.line([(580, 145), (630, 145)], "g", red=True); h.line([(720, 145), (770, 145)], "g", red=True)
+    h.line([(580, 205), (770, 205)]); h.line([(580, 265), (770, 265)], "g", fin=False)
+    h.text(675, 197, "un solo hilo", "s", "middle")
+    h.box(350, 350, 230, 60, "Computadora", "USB, solo para programar")
+    h.line([(465, 350), (465, 290)], "d")
+    h.text(20, 440, "El paro deja encendido el ESP32, que avisa de la falla. Solo se abre el cable positivo del servo;", "s")
+    h.text(20, 458, "datos y GND van directos. Confirma el orden de los tres pines en tu placa y en tu servo antes de conectar.", "s")
     return h
 
 
@@ -192,7 +162,7 @@ def electrico():
 def distribucion():
     h = Hoja("ELE-02", "Distribución de potencia, brazo completo",
              "Dos fuentes separadas pasan por un mismo paro y se reparten en ramales con fusible propio", 900, 400)
-    h.box(20, 50, 150, 70, "Fuente A", "6 V, 20 A")
+    h.box(20, 50, 150, 70, "Fuente A", "12 V, 20 A")
     h.box(20, 250, 150, 70, "Fuente B", "tensión del servo", "de hombro y codo")
     h.box(235, 140, 150, 90, "Paro", "2 contactores", "un botón", cls="r")
     h.line([(170, 85), (310, 85), (310, 140)], "g", red=True)
@@ -206,7 +176,7 @@ def distribucion():
         h.box(490, y - 22, 110, 44, f)
         h.line([(600, y), (650, y)], "g", red=True)
         h.box(650, y - 27, 230, 54, t, d)
-    h.text(20, 385, "La potencia va por borneras, no por el PCA9685: sus pistas no soportan esta corriente.", "s")
+    h.text(20, 385, "La potencia va por borneras: no encadenes más de dos o tres servos por el mismo cable delgado.", "s")
     return h
 
 
@@ -219,7 +189,7 @@ def secuencia():
         h.box(x - 65, 15, 130, 40, t); h.line([(x, 55), (x, 530)], "d", fin=False)
     ev = [(95, 100, 300, "pose de la mano + permiso", "0 ms"), (145, 300, 300, "filtra, traduce y limita", "30 ms"),
           (215, 300, 500, "13 ángulos, número y hora", "35 ms"), (265, 500, 500, "revisa vigencia", "40 ms"),
-          (335, 500, 680, "nuevo pulso", "hasta 60 ms"), (385, 680, 820, "se ve el movimiento", ""),
+          (335, 500, 680, "nueva posición", "hasta 60 ms"), (385, 680, 820, "se ve el movimiento", ""),
           (435, 820, 300, "cuadro de video", "95 ms"), (485, 300, 100, "video codificado", "110 ms")]
     for y, a, b, t, ms in ev:
         if a == b:
@@ -328,7 +298,7 @@ def dibuja(h, lineas, e, x0, y0, cls="v", cerrar=False):
 
 
 def dedo():
-    h = Hoja("MEC-03", "Dedo v2, conjunto", "Tres vistas acotadas del dedo recto sobre su base, de 188 mm de alto", 1040, 640)
+    h = Hoja("MEC-03", "Dedo v3, conjunto", "Tres vistas acotadas del dedo recto sobre su base, de 188 mm de alto", 1040, 640)
     e, p = 2.6, 560
     xf, xl, xc = 200, 520, 850  # x = 0 o y = 0 de cada vista
     dibuja(h, V["recto_frente"], e, xf, p); dibuja(h, V["recto_lado"], e, xl, p)
@@ -361,7 +331,7 @@ def dedo():
 
 
 def dedo2():
-    h = Hoja("MEC-04", "Dedo v2, planta, agarre y cierre", "Las cuatro falanges rodean un tubo de 32 mm", 1040, 640)
+    h = Hoja("MEC-04", "Dedo v3, planta, agarre y cierre", "Las cuatro falanges rodean un tubo de 32 mm", 1040, 640)
     e = 2.2
     dibuja(h, V["recto_arriba"], e, 140, 330)
     h.text(160, 40, "Planta", "t", "middle"); h.text(540, 40, "Rodeando un tubo de 32 mm", "t", "middle"); h.text(880, 40, "Cerrado, sin objeto", "t", "middle")
@@ -379,7 +349,7 @@ def dedo2():
 
 
 def piezas():
-    h = Hoja("MEC-05", "Dedo v2, piezas impresas", "Las nueve piezas impresas, de frente y de costado, con su tamaño total", 1040, 760)
+    h = Hoja("MEC-05", "Dedo v3, piezas impresas", "Las nueve piezas impresas, de frente y de costado, con su tamaño total", 1040, 760)
     n = [("base", "Base", 1.55), ("nudillo", "Nudillo", 2.6), ("proximal", "Falange proximal", 2.6), ("media", "Falange media", 2.6), ("intermedia", "Falange intermedia", 2.6),
          ("distal", "Falange distal", 2.6), ("yema", "Yema (TPU)", 2.6), ("carrete", "Carrete", 2.6), ("tapa", "Tapa del carrete", 2.1)]
     for i, (k, t, e) in enumerate(n):
@@ -428,7 +398,7 @@ def main():
     t = (DOCS / "plantilla.html").read_text(encoding="utf-8")
     rep = {"CSS_PLANOS": CSS, "TABLA_PAR": tabla(["Carga", "Par en el hombro", "Servo de hombro", "Par en el codo", "Servo de codo"], filas)}
     rep["TABLA_DEDO"] = tabla(["Golpe o tirón de 50 N en la punta", "Factor calculado", "Factor pedido"], [
-        ["De lado, en el nudillo", "2.16", "2"], ["De lado, en la falange proximal", "2.29", "1.5"], ["De lado, en la media", "2.23", "1.5"], ["De lado, en la intermedia", "3.2", "1.5"], ["Hacia atrás", "1.59", "1.5"]])
+        ["De lado, en el nudillo", "2.16", "2"], ["De lado, en la falange proximal", "2.29", "1.5"], ["De lado, en la media", "2.23", "1.5"], ["De lado, en la intermedia", "3.2", "1.5"], ["Hacia atrás", "1.59", "1.5"], ["Base: de lado, con el hilo tenso", "2.18", "2"], ["Base: hacia atrás, con el hilo tenso", "2.47", "2"]])
     rep["TABLA_ETAPAS"] = tabla(["Etapa", "Qué se construye", "Se aprueba si"], [
         ["1. Dedo", "Un dedo con su servo en la base de pruebas", "Cierra y abre 500 veces sin roturas; se miden fricción del hilo y fuerza en la yema"],
         ["2. Dedo desde RV", "Lentes, servidor y ESP32 mueven ese dedo", "Sigue tu índice; se detiene en menos de 250 ms al apagar el WiFi"],
@@ -438,13 +408,13 @@ def main():
         ["6. Brazo", "Hombro, codo, muñeca y base", "Mueve 500 g de un punto a otro sin que un servo pase de 60 °C"],
     ])
     rep["TABLA_COMPRAS"] = tabla(["Pieza", "Cantidad", "Detalle"], [
-        ["ESP32 DevKit", "1", "Con cable USB"], ["PCA9685", "1", "Módulo de 16 canales"], ["INA219", "1", "Módulo con resistencia de 0.1 Ω"],
-        ["Servo metálico", "1", "Tamaño estándar, tipo MG996R"], ["Fuente", "1", "6 V, 5 A, regulada"],
-        ["Botón de paro", "1", "Contacto normalmente cerrado, 5 A DC o más"], ["Fusible y portafusible", "1", "3 A"],
-        ["Condensador", "1", "1000 µF, 16 V"], ["Resistencias", "3", "Dos de 10 kΩ y una de 2.2 kΩ"],
+        ["Servo Feetech STS3215", "2", "Versión de 12 V y 30 kg·cm. El segundo será para el pulgar"], ["Waveshare Bus Servo Driver HAT (A)", "1", "Ya trae el ESP32"],
+        ["Fuente", "1", "12 V, 6 A, regulada"],
+        ["Botón de paro", "1", "Contacto normalmente cerrado, 10 A DC o más"], ["Fusible y portafusible", "1", "5 A"],
+        ["Cámara USB", "1", "Para la etapa 3"],
         ["Hilo trenzado de pesca", "2 m", "PE o Dyneema, 45 kg o más, de 0.5 a 0.8 mm"], ["Cable", "2 m", "18 AWG para potencia, 26 AWG para señal"],
-        ["Filamento PETG", "126 g", "Más un poco para pruebas"], ["Filamento TPU 95A", "3 g", "Para la yema"],
-        ["Cordón elástico redondo", "1 m", "2 mm"], ["Tornillos M3", "22", "1 de 20 mm, 7 de 16, 4 de 12, 9 de 10 y 1 de 8"],
+        ["Filamento PETG", "173 g", "Más un poco para pruebas"], ["Filamento TPU 95A", "3 g", "Para la yema"],
+        ["Cordón elástico redondo", "1 m", "2 mm"], ["Tornillos M3", "18", "1 de 20 mm, 7 de 16, 4 de 12, 5 de 10 y 1 de 8"], ["Tornillos M2 autorroscantes", "4", "6 mm. Más largos podrían tocar el interior del servo"],
     ])
     for k, h in hojas.items():
         rep["SVG_" + k] = h
